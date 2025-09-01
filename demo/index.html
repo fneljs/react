@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fnel React SDK Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .demo-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .demo-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .status.ready {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .funnel-step {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .funnel-step h4 {
+            margin-top: 0;
+            color: #495057;
+        }
+
+        .step-indicator {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #6c757d;
+            color: white;
+            text-align: center;
+            line-height: 24px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .step-indicator.active {
+            background: #28a745;
+        }
+
+        .step-indicator.completed {
+            background: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🚀 fnel React SDK Demo</h1>
+    <p>This demo showcases the fnel React SDK with various tracking scenarios.</p>
+
+    <div class="demo-section">
+        <h2>📊 SDK Status</h2>
+        <div id="sdk-status" class="status loading">Initializing...</div>
+        <div id="user-info"></div>
+        <div id="sdk-version"></div>
+    </div>
+
+    <div class="demo-section">
+        <h2>🎯 Basic Event Tracking</h2>
+        <p>Track individual events with custom data:</p>
+        <button id="track-pageview">Track Page View</button>
+        <button id="track-button-click">Track Button Click</button>
+        <button id="track-custom-event">Track Custom Event</button>
+    </div>
+
+    <div class="demo-section">
+        <h2>🛒 E-commerce Funnel Demo</h2>
+        <div id="ecommerce-funnel">
+            <div class="funnel-step">
+                <span class="step-indicator active">1</span>
+                <h4>Landing Page</h4>
+                <p>Welcome! This step is automatically tracked.</p>
+            </div>
+            <div class="funnel-step">
+                <span class="step-indicator">2</span>
+                <h4>Product Browse</h4>
+                <button id="browse-products">Browse Products</button>
+            </div>
+            <div class="funnel-step">
+                <span class="step-indicator">3</span>
+                <h4>Add to Cart</h4>
+                <button id="add-to-cart" disabled>Add to Cart</button>
+            </div>
+            <div class="funnel-step">
+                <span class="step-indicator">4</span>
+                <h4>Checkout</h4>
+                <button id="checkout" disabled>Proceed to Checkout</button>
+            </div>
+            <div class="funnel-step">
+                <span class="step-indicator">5</span>
+                <h4>Purchase Complete</h4>
+                <button id="complete-purchase" disabled>Complete Purchase</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>📝 Lead Generation Funnel</h2>
+        <div id="lead-gen-funnel">
+            <div class="funnel-step">
+                <span class="step-indicator active">1</span>
+                <h4>Download Guide</h4>
+                <button id="download-guide">Download Free Guide</button>
+            </div>
+            <div class="funnel-step">
+                <span class="step-indicator">2</span>
+                <h4>Webinar Registration</h4>
+                <button id="register-webinar" disabled>Register for Webinar</button>
+            </div>
+            <div class="funnel-step">
+                <span class="step-indicator">3</span>
+                <h4>Demo Request</h4>
+                <button id="request-demo" disabled>Request Demo</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>🔧 SDK Controls</h2>
+        <button id="clear-queue">Clear Event Queue</button>
+        <button id="clear-storage">Clear Storage</button>
+        <button id="reset-sdk">Reset SDK</button>
+        <button id="get-debug-info">Get Debug Info</button>
+    </div>
+
+    <div class="demo-section">
+        <h2>📋 Event Log</h2>
+        <div id="event-log" class="log">No events tracked yet...</div>
+        <button id="clear-log">Clear Log</button>
+    </div>
+
+    <script type="module">
+        // This is a demo file - in a real app you would import from the npm package
+        console.log('fnel React SDK Demo');
+        console.log('In a real application, you would:');
+        console.log('1. Install: npm install @fnel/react');
+        console.log('2. Import: import { FnelProvider, useFnel } from "@fnel/react"');
+        console.log('3. Use the Provider and hooks as shown in the examples');
+
+        // Simulate the SDK functionality for demo purposes
+        let isInitialized = false;
+        let userId = null;
+        let eventQueue = [];
+        let currentStep = 1;
+
+        function updateStatus(message, type = 'loading') {
+            const statusEl = document.getElementById('sdk-status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+        }
+
+        function logEvent(event) {
+            const logEl = document.getElementById('event-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const eventText = `[${timestamp}] ${event.name} (Step ${event.step}, Funnel: ${event.funnel})`;
+
+            if (logEl.textContent === 'No events tracked yet...') {
+                logEl.textContent = eventText;
+            } else {
+                logEl.textContent += '\n' + eventText;
+            }
+        }
+
+        function updateFunnelStep(step) {
+            const indicators = document.querySelectorAll('.step-indicator');
+            indicators.forEach((indicator, index) => {
+                const stepNum = index + 1;
+                if (stepNum < step) {
+                    indicator.className = 'step-indicator completed';
+                    indicator.textContent = '✓';
+                } else if (stepNum === step) {
+                    indicator.className = 'step-indicator active';
+                    indicator.textContent = stepNum;
+                } else {
+                    indicator.className = 'step-indicator';
+                    indicator.textContent = stepNum;
+                }
+            });
+        }
+
+        function enableButton(buttonId) {
+            const button = document.getElementById(buttonId);
+            if (button) button.disabled = false;
+        }
+
+        // Simulate SDK initialization
+        setTimeout(() => {
+            isInitialized = true;
+            userId = 'demo-user-' + Math.random().toString(36).substr(2, 9);
+            updateStatus('SDK Ready!', 'ready');
+            document.getElementById('user-info').textContent = `User ID: ${userId}`;
+            document.getElementById('sdk-version').textContent = 'SDK Version: 1.0.0';
+
+            // Auto-track landing page
+            logEvent({
+                name: 'landing_page',
+                step: 1,
+                funnel: 'demo_funnel'
+            });
+        }, 2000);
+
+        // Event handlers
+        document.getElementById('track-pageview').addEventListener('click', () => {
+            if (isInitialized) {
+                logEvent({
+                    name: 'page_view',
+                    step: 1,
+                    funnel: 'demo_funnel'
+                });
+            }
+        });
+
+        document.getElementById('track-button-click').addEventListener('click', () => {
+            if (isInitialized) {
+                logEvent({
+                    name: 'button_click',
+                    step: 1,
+                    funnel: 'demo_funnel'
+                });
+            }
+        });
+
+        document.getElementById('track-custom-event').addEventListener('click', () => {
+            if (isInitialized) {
+                logEvent({
+                    name: 'custom_event',
+                    step: 1,
+                    funnel: 'demo_funnel',
+                    custom_data: 'example'
+                });
+            }
+        });
+
+        // E-commerce funnel handlers
+        document.getElementById('browse-products').addEventListener('click', () => {
+            if (isInitialized) {
+                currentStep = 2;
+                updateFunnelStep(currentStep);
+                enableButton('add-to-cart');
+                logEvent({
+                    name: 'products_browsed',
+                    step: 2,
+                    funnel: 'ecommerce_funnel'
+                });
+            }
+        });
+
+        document.getElementById('add-to-cart').addEventListener('click', () => {
+            if (isInitialized) {
+                currentStep = 3;
+                updateFunnelStep(currentStep);
+                enableButton('checkout');
+                logEvent({
+                    name: 'added_to_cart',
+                    step: 3,
+                    funnel: 'ecommerce_funnel'
+                });
+            }
+        });
+
+        document.getElementById('checkout').addEventListener('click', () => {
+            if (isInitialized) {
+                currentStep = 4;
+                updateFunnelStep(currentStep);
+                enableButton('complete-purchase');
+                logEvent({
+                    name: 'checkout_started',
+                    step: 4,
+                    funnel: 'ecommerce_funnel'
+                });
+            }
+        });
+
+        document.getElementById('complete-purchase').addEventListener('click', () => {
+            if (isInitialized) {
+                currentStep = 5;
+                updateFunnelStep(currentStep);
+                logEvent({
+                    name: 'purchase_completed',
+                    step: 5,
+                    funnel: 'ecommerce_funnel'
+                });
+            }
+        });
+
+        // Lead generation funnel handlers
+        document.getElementById('download-guide').addEventListener('click', () => {
+            if (isInitialized) {
+                currentStep = 2;
+                updateFunnelStep(currentStep);
+                enableButton('register-webinar');
+                logEvent({
+                    name: 'guide_downloaded',
+                    step: 2,
+                    funnel: 'lead_gen_funnel'
+                });
+            }
+        });
+
+        document.getElementById('register-webinar').addEventListener('click', () => {
+            if (isInitialized) {
+                currentStep = 3;
+                updateFunnelStep(currentStep);
+                enableButton('request-demo');
+                logEvent({
+                    name: 'webinar_registered',
+                    step: 3,
+                    funnel: 'lead_gen_funnel'
+                });
+            }
+        });
+
+        document.getElementById('request-demo').addEventListener('click', () => {
+            if (isInitialized) {
+                logEvent({
+                    name: 'demo_requested',
+                    step: 4,
+                    funnel: 'lead_gen_funnel'
+                });
+            }
+        });
+
+        // SDK control handlers
+        document.getElementById('clear-queue').addEventListener('click', () => {
+            eventQueue = [];
+            logEvent({
+                name: 'queue_cleared',
+                step: 1,
+                funnel: 'demo_funnel'
+            });
+        });
+
+        document.getElementById('clear-storage').addEventListener('click', () => {
+            logEvent({
+                name: 'storage_cleared',
+                step: 1,
+                funnel: 'demo_funnel'
+            });
+        });
+
+        document.getElementById('reset-sdk').addEventListener('click', () => {
+            currentStep = 1;
+            updateFunnelStep(currentStep);
+            logEvent({
+                name: 'sdk_reset',
+                step: 1,
+                funnel: 'demo_funnel'
+            });
+        });
+
+        document.getElementById('get-debug-info').addEventListener('click', () => {
+            const debugInfo = {
+                isInitialized,
+                userId,
+                queueLength: eventQueue.length,
+                currentStep
+            };
+            console.log('Debug Info:', debugInfo);
+            logEvent({
+                name: 'debug_info_requested',
+                step: 1,
+                funnel: 'demo_funnel'
+            });
+        });
+
+        document.getElementById('clear-log').addEventListener('click', () => {
+            document.getElementById('event-log').textContent = 'No events tracked yet...';
+        });
+    </script>
+</body>
+
+</html>
